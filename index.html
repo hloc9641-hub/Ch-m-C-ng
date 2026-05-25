@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phần Mềm Tạo Bảng Chấm Công Nhanh & Chuẩn Mực</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen transition-colors duration-200">
+
+    <div class="max-w-6xl mx-auto px-3 py-4 sm:px-4 lg:px-6">
+        
+        <!-- Header & Toolbar Cấu hình -->
+        <header class="mb-4 border-b border-slate-200 pb-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-indigo-600 text-white rounded-xl shadow-md shadow-indigo-100">
+                        <i class="fa-solid fa-calendar-check text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold text-slate-900 tracking-tight">Hệ Thống Chấm Công Nhanh</h1>
+                        <p class="text-[11px] text-slate-500">Tự động hóa tính giờ, tăng ca & quản lý chu kỳ công chuẩn mực</p>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap gap-2 items-center">
+                    <button onclick="exportToExcel()" class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold text-xs transition-all shadow-sm">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Xuất Excel (.csv)</span>
+                    </button>
+                    <button onclick="resetDataWithConfirmation()" class="inline-flex items-center space-x-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg font-semibold text-xs transition-all">
+                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                        <span>Đặt lại</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh cấu hình chu kỳ tinh gọn -->
+            <div class="bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm flex flex-col md:flex-row items-center gap-3 text-xs">
+                <div class="flex items-center space-x-1.5 text-indigo-600 font-bold shrink-0">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Cấu hình chu kỳ:</span>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-slate-500 text-[11px] font-medium shrink-0">Nhân viên:</span>
+                        <input type="text" id="employeeName" value="Huỳnh Thị Hồng Phiến" oninput="saveData()" class="w-full bg-slate-50 px-2 py-1 border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                    </div>
+                    
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-slate-500 text-[11px] font-medium shrink-0">Tháng:</span>
+                        <select id="selectMonth" onchange="changeCycle()" class="w-full bg-slate-50 px-2 py-1 border border-slate-200 rounded-lg text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                            <option value="1">Tháng 1</option>
+                            <option value="2">Tháng 2</option>
+                            <option value="3">Tháng 3</option>
+                            <option value="4" selected>Tháng 4</option>
+                            <option value="5">Tháng 5</option>
+                            <option value="6">Tháng 6</option>
+                            <option value="7">Tháng 7</option>
+                            <option value="8">Tháng 8</option>
+                            <option value="9">Tháng 9</option>
+                            <option value="10">Tháng 10</option>
+                            <option value="11">Tháng 11</option>
+                            <option value="12">Tháng 12</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-slate-500 text-[11px] font-medium shrink-0">Năm:</span>
+                        <select id="selectYear" onchange="changeCycle()" class="w-full bg-slate-50 px-2 py-1 border border-slate-200 rounded-lg text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-[10px] text-slate-400 italic shrink-0 hidden lg:block">
+                    Chu kỳ: 26 tháng trước → 25 tháng này.
+                </div>
+            </div>
+        </header>
+
+        <!-- Tip hướng dẫn nhanh -->
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-2.5 rounded-lg mb-4">
+            <div class="flex">
+                <div class="flex-shrink-0 pt-0.5">
+                    <i class="fa-solid fa-lightbulb text-amber-600 text-xs"></i>
+                </div>
+                <div class="ml-2">
+                    <h3 class="text-[11px] font-bold text-amber-900">Mẹo nhập nhanh: <span class="font-normal text-amber-800">Nhập số <code class="bg-amber-100 px-0.5 rounded font-bold">8</code> hoặc <code class="bg-amber-100 px-0.5 rounded font-bold">8h</code> ra <b>8h</b> | Nhập <code class="bg-amber-100 px-0.5 rounded font-bold">1.5</code> ra <b>1h30</b> | Nhập <code class="bg-amber-100 px-0.5 rounded font-bold">off</code> ra <b class="text-red-600">OFF</b>. Hệ thống tự lưu khi chuyển ô.</span></h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tiêu đề bảng & Nút chức năng nhanh -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 bg-indigo-600 rounded-full animate-pulse"></span>
+                <h2 class="text-sm font-bold text-slate-900" id="tableTitle">Bảng Chi Tiết Ngày Công</h2>
+            </div>
+            <div class="flex gap-1.5 self-end sm:self-auto">
+                <button onclick="fillStandardEightHours()" class="inline-flex items-center space-x-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Điền nhanh 8h (T2-T7)</span>
+                </button>
+                <button onclick="clearAllHours()" class="inline-flex items-center space-x-1 bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Xóa hết giờ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bố cục 2 CỘT NGANG SONG SONG (Tối ưu tuyệt đối chiều rộng) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
+            
+            <!-- CỘT TRÁI (Nửa đầu chu kỳ) -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <table class="w-full text-left border-collapse table-fixed">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-2 px-2 text-center w-10">STT</th>
+                            <th class="py-2 px-2 text-center w-20">NGÀY</th>
+                            <th class="py-2 px-1 text-center w-14">THỦ</th>
+                            <th class="py-2 px-1 text-center w-28">TIME WORK</th>
+                            <th class="py-2 px-1 text-center w-20">OT</th>
+                            <th class="py-2 px-1 text-center font-bold text-indigo-700 bg-indigo-50/50 w-20">TOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timesheetBodyLeft" class="divide-y divide-slate-100 text-xs">
+                        <!-- Render tự động -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CỘT PHẢI (Nửa sau chu kỳ) -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <table class="w-full text-left border-collapse table-fixed">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-2 px-2 text-center w-10">STT</th>
+                            <th class="py-2 px-2 text-center w-20">NGÀY</th>
+                            <th class="py-2 px-1 text-center w-14">THỨ</th>
+                            <th class="py-2 px-1 text-center w-28">TIME WORK</th>
+                            <th class="py-2 px-1 text-center w-20">OT</th>
+                            <th class="py-2 px-1 text-center font-bold text-indigo-700 bg-indigo-50/50 w-20">TOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timesheetBodyRight" class="divide-y divide-slate-100 text-xs">
+                        <!-- Render tự động -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <!-- Khung thống kê thu nhỏ đặt chung dưới bảng -->
+        <div class="bg-slate-900 text-white rounded-xl border border-slate-800 shadow-lg p-4 max-w-4xl mx-auto mb-6">
+            <div class="flex items-center space-x-2 mb-2.5 border-b border-slate-800 pb-2">
+                <i class="fa-solid fa-square-poll-horizontal text-indigo-400 text-sm"></i>
+                <h3 class="text-xs font-bold tracking-wide uppercase text-slate-200">Bảng Tổng Hợp Kết Quả Công</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-slate-800">
+                
+                <!-- Cột 1: Ngày Công -->
+                <div class="space-y-1.5 md:pr-4">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">Số ngày làm việc (WORK):</span>
+                        <span id="statWorkDays" class="font-bold text-emerald-400">0 ngày</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">Số ngày nghỉ phép (OFF):</span>
+                        <span id="statOffDays" class="font-bold text-rose-400">0 ngày</span>
+                    </div>
+                </div>
+
+                <!-- Cột 2: Giờ Làm Chính -->
+                <div class="space-y-1.5 pt-2.5 md:pt-0 md:px-4">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">Tổng giờ làm chính:</span>
+                        <span id="statTotalWorkHours" class="font-extrabold text-sky-400">0h</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span class="text-slate-400">Trung bình/ngày:</span>
+                        <span id="statAvgWorkHours" class="font-semibold text-slate-300">0h/ngày</span>
+                    </div>
+                </div>
+
+                <!-- Cột 3: Tăng ca & Tổng cộng -->
+                <div class="space-y-1.5 pt-2.5 md:pt-0 md:pl-4">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-400">Tổng giờ tăng ca (OT):</span>
+                        <span id="statTotalOtHours" class="font-bold text-amber-400">0h</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-indigo-950/40 p-1 rounded-lg border border-indigo-900/40 text-xs">
+                        <span class="text-slate-300 font-semibold">TỔNG CỘNG THỰC TẾ:</span>
+                        <span id="statGrandTotalHours" class="font-black text-indigo-300 text-sm">0h</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Hộp thoại tùy chỉnh xác nhận hoặc thông báo tự dựng thay thế alert() -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full mx-4 overflow-hidden transform transition-all scale-95 opacity-0 duration-200" id="modalContainer">
+            <div class="p-5">
+                <div class="flex items-center justify-center w-10 h-10 bg-rose-100 text-rose-600 rounded-full mx-auto mb-3" id="modalIcon">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 text-center mb-1.5" id="modalTitle">Xác nhận</h3>
+                <p class="text-slate-500 text-xs text-center" id="modalMessage">Bạn có chắc chắn muốn thực hiện hành động này?</p>
+            </div>
+            <div class="bg-slate-50 px-5 py-3.5 flex justify-end space-x-2">
+                <button id="modalBtnCancel" class="px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-medium transition-colors">Hủy</button>
+                <button id="modalBtnConfirm" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-medium transition-colors">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Toast thông báo nhanh -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-950 text-white text-xs px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2 z-50 transform translate-y-20 opacity-0 transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-sm" id="toastIcon"></i>
+        <span id="toastMessage">Đã lưu dữ liệu tự động thành công!</span>
+    </div>
+
+    <!-- Logic Javascript điều khiển chấm công -->
+    <script>
+        // --- 1. BIẾN TOÀN CỤC & DỮ LIỆU BAN ĐẦU ---
+        let currentMonth = 4; // Tháng 4 mặc định theo file của khách hàng
+        let currentYear = 2026;
+        let employeeName = "Huỳnh Thị Hồng Phiến";
+        let timesheetData = {}; // Cấu trúc lưu trữ dạng: {'YYYY-MM-DD': {work: '8h', ot: '2h'}}
+
+        // Dữ liệu mẫu tháng 12/2025 và tháng 4/2026 lấy từ các file CSV của khách hàng
+        const defaultSampleData = {
+            // Tháng 4 năm 2026 (Chu kỳ 26/03 -> 25/04)
+            "2026-03-26": { work: "8h", ot: "2h" },
+            "2026-03-27": { work: "8h", ot: "" },
+            "2026-03-28": { work: "8h", ot: "" },
+            "2026-03-29": { work: "8h", ot: "2h" },
+            "2026-03-30": { work: "8h", ot: "" },
+            "2026-03-31": { work: "8h", ot: "" },
+            "2026-04-01": { work: "8h", ot: "30m" },
+            "2026-04-02": { work: "8h", ot: "1h" },
+            "2026-04-03": { work: "8h", ot: "2h30" },
+            "2026-04-12": { work: "8h", ot: "1h" },
+            "2026-04-13": { work: "8h", ot: "" },
+            "2026-04-14": { work: "8h", ot: "" },
+            "2026-04-15": { work: "OFF", ot: "" },
+            "2026-04-16": { work: "8h", ot: "" },
+            "2026-04-17": { work: "8h", ot: "" },
+            "2026-04-18": { work: "8h", ot: "" },
+            "2026-04-19": { work: "8h", ot: "" },
+
+            // Tháng 12 năm 2025 (Chu kỳ 26/11 -> 25/12)
+            "2025-11-26": { work: "8h", ot: "2h" },
+            "2025-11-27": { work: "8h", ot: "1h" },
+            "2025-11-28": { work: "8h", ot: "2h" },
+            "2025-11-29": { work: "8h", ot: "4h" },
+            "2025-11-30": { work: "8h", ot: "2h" },
+            "2025-12-01": { work: "8h", ot: "2h" },
+            "2025-12-02": { work: "8h", ot: "2h" },
+            "2025-12-03": { work: "8h", ot: "2h" },
+            "2025-12-18": { work: "OFF", ot: "" },
+            "2025-12-20": { work: "8h", ot: "1h" }
+        };
+
+        // --- 2. BẮT ĐẦU KHI TRANG SẴN SÀNG ---
+        window.onload = function() {
+            loadFromLocalStorage();
+            initInterface();
+            renderTimesheet();
+            showToast("Đã tải dữ liệu chấm công thành công!", "success");
+        };
+
+        // Khởi tạo các giá trị trên giao diện
+        function initInterface() {
+            document.getElementById('selectMonth').value = currentMonth;
+            document.getElementById('selectYear').value = currentYear;
+            document.getElementById('employeeName').value = employeeName;
+        }
+
+        // --- 3. QUẢN LÝ LƯU TRỮ LOCALSTORAGE ---
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('fast_timesheet_data');
+            const savedMonth = localStorage.getItem('fast_timesheet_month');
+            const savedYear = localStorage.getItem('fast_timesheet_year');
+            const savedName = localStorage.getItem('fast_timesheet_name');
+
+            if (savedData) {
+                timesheetData = JSON.parse(savedData);
+            } else {
+                timesheetData = JSON.parse(JSON.stringify(defaultSampleData));
+                localStorage.setItem('fast_timesheet_data', JSON.stringify(timesheetData));
+            }
+
+            if (savedMonth) currentMonth = parseInt(savedMonth);
+            if (savedYear) currentYear = parseInt(savedYear);
+            if (savedName) employeeName = savedName;
+        }
+
+        function saveData() {
+            employeeName = document.getElementById('employeeName').value;
+            localStorage.setItem('fast_timesheet_data', JSON.stringify(timesheetData));
+            localStorage.setItem('fast_timesheet_month', currentMonth);
+            localStorage.setItem('fast_timesheet_year', currentYear);
+            localStorage.setItem('fast_timesheet_name', employeeName);
+            calculateTotals();
+        }
+
+        // Đặt lại dữ liệu gốc
+        function resetDataWithConfirmation() {
+            showModal(
+                "Xác nhận đặt lại",
+                "Bạn có chắc chắn muốn đặt lại toàn bộ dữ liệu về trạng thái ban đầu? Mọi chỉnh sửa của bạn sẽ bị xóa.",
+                "rose",
+                function() {
+                    timesheetData = JSON.parse(JSON.stringify(defaultSampleData));
+                    currentMonth = 4;
+                    currentYear = 2026;
+                    employeeName = "Huỳnh Thị Hồng Phiến";
+                    initInterface();
+                    saveData();
+                    renderTimesheet();
+                    showToast("Đã đặt lại dữ liệu mẫu thành công!", "success");
+                }
+            );
+        }
+
+        // --- 4. CÔNG THỨC XỬ LÝ CHU KỲ NGÀY THÁNG ---
+        function generateCycleDates(month, year) {
+            const dates = [];
+            let prevMonth = month - 1;
+            let prevYear = year;
+            if (prevMonth === 0) {
+                prevMonth = 12;
+                prevYear = year - 1;
+            }
+
+            const daysInPrevMonth = new Date(prevYear, prevMonth, 0).getDate();
+
+            // 1. Lấy từ ngày 26 của tháng trước đến hết tháng trước
+            for (let d = 26; d <= daysInPrevMonth; d++) {
+                const dateString = `${prevYear}-${String(prevMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                dates.push(dateString);
+            }
+
+            // 2. Lấy từ ngày 1 đến ngày 25 của tháng hiện tại
+            for (let d = 1; d <= 25; d++) {
+                const dateString = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                dates.push(dateString);
+            }
+
+            return dates;
+        }
+
+        function getVietnameseDayOfWeek(dateString) {
+            const date = new Date(dateString);
+            const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+            return days[date.getDay()];
+        }
+
+        function changeCycle() {
+            currentMonth = parseInt(document.getElementById('selectMonth').value);
+            currentYear = parseInt(document.getElementById('selectYear').value);
+            saveData();
+            renderTimesheet();
+            showToast(`Chu kỳ Tháng ${currentMonth}/${currentYear}`, "info");
+        }
+
+        // --- 5. BỘ CHUẨN HÓA VIẾT TẮT THÔNG MINH ---
+        function sanitizeInput(val) {
+            if (!val) return "";
+            let s = val.toString().trim().toLowerCase();
+            if (s === "") return "";
+
+            if (s === "off" || s === "o" || s === "n" || s === "nghỉ" || s === "nghi") {
+                return "OFF";
+            }
+
+            if (/^\d+(\.\d+)?$/.test(s)) {
+                let num = parseFloat(s);
+                if (num === 0) return "";
+                if (num % 1 !== 0) {
+                    let hours = Math.floor(num);
+                    let mins = Math.round((num % 1) * 60);
+                    return `${hours}h${mins > 0 ? mins : ''}`;
+                }
+                return `${num}h`;
+            }
+
+            s = s.replace(/\s+/g, '');
+            s = s.replace(/,/g, '.');
+            
+            if (/^\d+m$/.test(s)) {
+                return s;
+            }
+
+            const hourMatch = s.match(/^(\d+(\.\d+)?)h$/);
+            if (hourMatch) {
+                let num = parseFloat(hourMatch[1]);
+                if (num % 1 !== 0) {
+                    let hours = Math.floor(num);
+                    let mins = Math.round((num % 1) * 60);
+                    return `${hours}h${mins > 0 ? mins : ''}`;
+                }
+                return `${num}h`;
+            }
+
+            const mixMatch = s.match(/^(\d+)h(\d+)m?$/);
+            if (mixMatch) {
+                return `${mixMatch[1]}h${mixMatch[2]}`;
+            }
+
+            return val;
+        }
+
+        function timeStringToMinutes(str) {
+            if (!str) return 0;
+            let s = str.toString().trim().toUpperCase();
+            if (s === "OFF" || s === "") return 0;
+
+            if (/^\d+M$/.test(s)) {
+                return parseInt(s);
+            }
+
+            if (/^\d+H$/.test(s)) {
+                return parseInt(s) * 60;
+            }
+
+            const mixMatch = s.match(/^(\d+)H(\d+)(M)?$/);
+            if (mixMatch) {
+                return parseInt(mixMatch[1]) * 60 + parseInt(mixMatch[2]);
+            }
+
+            const fallbackNum = parseFloat(s);
+            if (!isNaN(fallbackNum)) return fallbackNum * 60;
+
+            return 0;
+        }
+
+        function minutesToTimeString(totalMinutes) {
+            if (totalMinutes <= 0) return "";
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+
+            if (hours === 0) {
+                return `${mins}m`;
+            }
+            if (mins === 0) {
+                return `${hours}h`;
+            }
+            return `${hours}h${mins}`;
+        }
+
+        function sumTimeStrings(str1, str2) {
+            if (str1 === "OFF" && str2 === "OFF") return "OFF";
+            let s1 = str1 === "OFF" ? "" : str1;
+            let s2 = str2 === "OFF" ? "" : str2;
+
+            const m1 = timeStringToMinutes(s1);
+            const m2 = timeStringToMinutes(s2);
+            const sumMinutes = m1 + m2;
+
+            if (sumMinutes === 0) {
+                if (str1 === "OFF" || str2 === "OFF") return "OFF";
+                return "";
+            }
+            return minutesToTimeString(sumMinutes);
+        }
+
+        // --- 6. KHỞI TẠO BẢNG CHẤM CÔNG (PHIÊN BẢN 2 CỘT SONG SONG) ---
+        function renderTimesheet() {
+            const tableLeft = document.getElementById('timesheetBodyLeft');
+            const tableRight = document.getElementById('timesheetBodyRight');
+            const tableTitle = document.getElementById('tableTitle');
+            
+            tableLeft.innerHTML = '';
+            tableRight.innerHTML = '';
+
+            let prevMonthStr = currentMonth === 1 ? "12" : String(currentMonth - 1);
+            let prevYearStr = currentMonth === 1 ? String(currentYear - 1) : String(currentYear);
+            tableTitle.textContent = `Bảng Chi Tiết Ngày Công (Chu kỳ từ 26/${prevMonthStr}/${prevYearStr} đến 25/${currentMonth}/${currentYear})`;
+
+            const dates = generateCycleDates(currentMonth, currentYear);
+            
+            // Chia chu kỳ làm hai nửa để nhét vào 2 cột
+            const halfLength = Math.ceil(dates.length / 2);
+            const leftDates = dates.slice(0, halfLength);
+            const rightDates = dates.slice(halfLength);
+
+            // Hàm tạo dòng HTML cho từng ngày (Bỏ hoàn toàn cột Ghi Chú)
+            function createRowHTML(dateStr, indexGlobal) {
+                const dayName = getVietnameseDayOfWeek(dateStr);
+                const isWeekend = dayName === "CN" || dayName === "T7";
+                
+                if (!timesheetData[dateStr]) {
+                    timesheetData[dateStr] = { work: "", ot: "" };
+                }
+                const record = timesheetData[dateStr];
+
+                let rowTotal = "";
+                if (record.work === "OFF") {
+                    rowTotal = "OFF";
+                } else {
+                    rowTotal = sumTimeStrings(record.work, record.ot);
+                }
+
+                const parts = dateStr.split('-');
+                const displayDate = `${parts[2]}/${parts[1]}`; // Rút gọn định dạng Ngày/Tháng
+
+                return `
+                    <td class="py-2 px-2 text-center text-slate-400 font-semibold">${indexGlobal + 1}</td>
+                    <td class="py-2 px-2 text-center font-bold text-slate-700">${displayDate}</td>
+                    <td class="py-2 px-1 text-center">
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                            dayName === "CN" ? "bg-rose-50 text-rose-600" :
+                            dayName === "T7" ? "bg-amber-50 text-amber-600" : "bg-slate-100 text-slate-600"
+                        }">${dayName}</span>
+                    </td>
+                    <td class="py-1 px-1 text-center">
+                        <input type="text" 
+                               value="${record.work}" 
+                               placeholder="VD: 8h" 
+                               onblur="updateRowField('${dateStr}', 'work', this.value)"
+                               onkeydown="handleEnterKey(event, this)"
+                               class="w-full text-center px-1 py-1 border border-slate-200 rounded-md text-[11px] font-bold transition-all focus:ring-1 focus:ring-indigo-500 outline-none ${record.work === 'OFF' ? 'bg-red-50 text-red-600 border-red-200' : 'bg-white text-slate-800'}" />
+                    </td>
+                    <td class="py-1 px-1 text-center">
+                        <input type="text" 
+                               value="${record.ot}" 
+                               placeholder="VD: 2h" 
+                               onblur="updateRowField('${dateStr}', 'ot', this.value)"
+                               onkeydown="handleEnterKey(event, this)"
+                               class="w-full text-center px-1 py-1 border border-slate-200 rounded-md text-[11px] font-bold transition-all focus:ring-1 focus:ring-amber-500 outline-none bg-white text-amber-700" />
+                    </td>
+                    <td class="py-2 px-1 text-center font-bold text-indigo-700 bg-indigo-50/20">
+                        <span class="text-[11px] px-1.5 py-0.5 rounded ${rowTotal === 'OFF' ? 'bg-red-50 text-red-600 font-bold' : (rowTotal ? 'bg-indigo-50 text-indigo-800' : '')}">
+                            ${rowTotal || '-'}
+                        </span>
+                    </td>
+                `;
+            }
+
+            // Đổ dữ liệu vào bảng Trái
+            leftDates.forEach((dateStr, index) => {
+                const tr = document.createElement('tr');
+                const dayName = getVietnameseDayOfWeek(dateStr);
+                const isWeekend = dayName === "CN" || dayName === "T7";
+                tr.className = `hover:bg-indigo-50/40 transition-colors ${isWeekend ? 'bg-slate-50/50' : ''}`;
+                tr.innerHTML = createRowHTML(dateStr, index);
+                tableLeft.appendChild(tr);
+            });
+
+            // Đổ dữ liệu vào bảng Phải
+            rightDates.forEach((dateStr, index) => {
+                const tr = document.createElement('tr');
+                const dayName = getVietnameseDayOfWeek(dateStr);
+                const isWeekend = dayName === "CN" || dayName === "T7";
+                tr.className = `hover:bg-indigo-50/40 transition-colors ${isWeekend ? 'bg-slate-50/50' : ''}`;
+                tr.innerHTML = createRowHTML(dateStr, index + halfLength);
+                tableRight.appendChild(tr);
+            });
+
+            calculateTotals();
+        }
+
+        function updateRowField(dateStr, field, value) {
+            let sanitized = value.trim();
+            if (field === 'work' || field === 'ot') {
+                sanitized = sanitizeInput(value);
+            }
+            
+            timesheetData[dateStr][field] = sanitized;
+
+            if (field === 'work' && sanitized === 'OFF') {
+                timesheetData[dateStr]['ot'] = '';
+            }
+
+            saveData();
+            renderTimesheet();
+        }
+
+        function handleEnterKey(event, inputElement) {
+            if (event.key === "Enter") {
+                inputElement.blur();
+            }
+        }
+
+        // --- 7. TÍNH TOÁN CÁC THÔNG SỐ TỔNG HỢP ---
+        function calculateTotals() {
+            const dates = generateCycleDates(currentMonth, currentYear);
+            
+            let totalWorkMinutes = 0;
+            let totalOtMinutes = 0;
+            let workDaysCount = 0;
+            let offDaysCount = 0;
+
+            dates.forEach(dateStr => {
+                const record = timesheetData[dateStr] || { work: "", ot: "" };
+
+                if (record.work === "OFF") {
+                    offDaysCount++;
+                } else if (record.work && record.work.trim() !== "") {
+                    const wMinutes = timeStringToMinutes(record.work);
+                    if (wMinutes > 0) {
+                        totalWorkMinutes += wMinutes;
+                        workDaysCount++;
+                    }
+                }
+
+                if (record.ot && record.ot.trim() !== "") {
+                    totalOtMinutes += timeStringToMinutes(record.ot);
+                }
+            });
+
+            document.getElementById('statWorkDays').textContent = `${workDaysCount} ngày`;
+            document.getElementById('statOffDays').textContent = `${offDaysCount} ngày`;
+            document.getElementById('statTotalWorkHours').textContent = minutesToTimeString(totalWorkMinutes) || "0h";
+            document.getElementById('statTotalOtHours').textContent = minutesToTimeString(totalOtMinutes) || "0h";
+            
+            if (workDaysCount > 0) {
+                const avgMinutes = Math.round(totalWorkMinutes / workDaysCount);
+                document.getElementById('statAvgWorkHours').textContent = `${minutesToTimeString(avgMinutes)}/ngày`;
+            } else {
+                document.getElementById('statAvgWorkHours').textContent = "0h/ngày";
+            }
+
+            const grandTotalMinutes = totalWorkMinutes + totalOtMinutes;
+            document.getElementById('statGrandTotalHours').textContent = minutesToTimeString(grandTotalMinutes) || "0h";
+        }
+
+        // --- 8. CÁC TÍNH NĂNG TỰ ĐỘNG ĐIỀN NHANH ---
+        function fillStandardEightHours() {
+            showModal(
+                "Điền nhanh công",
+                "Hệ thống sẽ tự động điền '8h' làm chính vào tất cả các ngày từ Thứ hai đến Thứ bảy trong chu kỳ chưa có dữ liệu. Bạn có muốn tiếp tục?",
+                "indigo",
+                function() {
+                    const dates = generateCycleDates(currentMonth, currentYear);
+                    let filledCount = 0;
+                    
+                    dates.forEach(dateStr => {
+                        const dayName = getVietnameseDayOfWeek(dateStr);
+                        if (dayName !== "CN") {
+                            if (!timesheetData[dateStr].work) {
+                                timesheetData[dateStr].work = "8h";
+                                filledCount++;
+                            }
+                        }
+                    });
+
+                    saveData();
+                    renderTimesheet();
+                    showToast(`Đã tự động điền nhanh 8h cho ${filledCount} ngày!`, "success");
+                }
+            );
+        }
+
+        function clearAllHours() {
+            showModal(
+                "Xóa toàn bộ giờ",
+                "Hệ thống sẽ xóa sạch tất cả giờ làm (WORK) và giờ tăng ca (OT) trong chu kỳ hiện tại để bạn nhập lại từ đầu.",
+                "rose",
+                function() {
+                    const dates = generateCycleDates(currentMonth, currentYear);
+                    dates.forEach(dateStr => {
+                        timesheetData[dateStr] = { work: "", ot: "" };
+                    });
+                    saveData();
+                    renderTimesheet();
+                    showToast("Đã xóa sạch giờ làm của chu kỳ hiện tại!", "info");
+                }
+            );
+        }
+
+        // --- 9. XUẤT EXCEL (CSV) ---
+        function exportToExcel() {
+            const dates = generateCycleDates(currentMonth, currentYear);
+            let csvContent = "\uFEFF"; 
+            
+            csvContent += `CHẤM CÔNG THÁNG ${currentMonth} ( ${currentYear} )\n`;
+            csvContent += `Họ tên : ${employeeName}\n\n`;
+            csvContent += `DATE,TIME WORK,OT,TOTAL\n`;
+
+            dates.forEach(dateStr => {
+                const record = timesheetData[dateStr] || { work: "", ot: "" };
+                let rowTotal = "";
+                if (record.work === "OFF") {
+                    rowTotal = "OFF";
+                } else {
+                    rowTotal = sumTimeStrings(record.work, record.ot);
+                }
+
+                const parts = dateStr.split('-');
+                const formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+
+                csvContent += `${formattedDate},${record.work || ""},${record.ot || ""},${rowTotal || ""}\n`;
+            });
+
+            const grandTotal = document.getElementById('statGrandTotalHours').textContent;
+            const totalWork = document.getElementById('statTotalWorkHours').textContent;
+            const totalOt = document.getElementById('statTotalOtHours').textContent;
+            const workDays = document.getElementById('statWorkDays').textContent;
+
+            csvContent += `\n`;
+            csvContent += `Tổng số ngày làm việc:,${workDays},,\n`;
+            csvContent += `Tổng giờ làm chính:,${totalWork},,\n`;
+            csvContent += `Tổng giờ tăng ca:,${totalOt},,\n`;
+            csvContent += `TỔNG CỘNG TẤT CẢ:,${grandTotal},,\n`;
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const fileName = `Cham_Cong_${employeeName.replace(/\s+/g, '_')}_Thang_${currentMonth}_${currentYear}.csv`;
+            
+            if (navigator.msSaveBlob) { 
+                navigator.msSaveBlob(blob, fileName);
+            } else {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", fileName);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            showToast("Xuất bảng chấm công Excel thành công!", "success");
+        }
+
+        // --- 10. GIAO DIỆN MODAL VÀ TOAST THAY THẾ ALERT ---
+        let modalConfirmCallback = null;
+
+        function showModal(title, message, themeColor = "indigo", confirmCallback) {
+            const modal = document.getElementById('customModal');
+            const container = document.getElementById('modalContainer');
+            const mTitle = document.getElementById('modalTitle');
+            const mMessage = document.getElementById('modalMessage');
+            const mIcon = document.getElementById('modalIcon');
+            const mBtnConfirm = document.getElementById('modalBtnConfirm');
+
+            mTitle.textContent = title;
+            mMessage.textContent = message;
+            modalConfirmCallback = confirmCallback;
+
+            if (themeColor === "rose") {
+                mIcon.className = "flex items-center justify-center w-10 h-10 bg-rose-100 text-rose-600 rounded-full mx-auto mb-3";
+                mIcon.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-lg"></i>`;
+                mBtnConfirm.className = "px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-medium transition-colors";
+            } else {
+                mIcon.className = "flex items-center justify-center w-10 h-10 bg-indigo-100 text-indigo-600 rounded-full mx-auto mb-3";
+                mIcon.innerHTML = `<i class="fa-solid fa-circle-info text-lg"></i>`;
+                mBtnConfirm.className = "px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition-colors";
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                container.classList.remove('scale-95', 'opacity-0');
+                container.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customModal');
+            const container = document.getElementById('modalContainer');
+            
+            container.classList.remove('scale-100', 'opacity-100');
+            container.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        document.getElementById('modalBtnCancel').addEventListener('click', closeModal);
+        document.getElementById('modalBtnConfirm').addEventListener('click', function() {
+            if (modalConfirmCallback) {
+                modalConfirmCallback();
+            }
+            closeModal();
+        });
+
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toast');
+            const tMessage = document.getElementById('toastMessage');
+            const tIcon = document.getElementById('toastIcon');
+
+            tMessage.textContent = message;
+
+            if (type === "success") {
+                tIcon.className = "fa-solid fa-circle-check text-emerald-400 text-sm";
+                toast.className = "fixed bottom-4 right-4 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2 z-50 transform translate-y-0 opacity-100 transition-all duration-300 border-l-4 border-emerald-500";
+            } else if (type === "info") {
+                tIcon.className = "fa-solid fa-circle-info text-sky-400 text-sm";
+                toast.className = "fixed bottom-4 right-4 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2 z-50 transform translate-y-0 opacity-100 transition-all duration-300 border-l-4 border-sky-500";
+            } else {
+                tIcon.className = "fa-solid fa-triangle-exclamation text-rose-400 text-sm";
+                toast.className = "fixed bottom-4 right-4 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2 z-50 transform translate-y-0 opacity-100 transition-all duration-300 border-l-4 border-rose-500";
+            }
+
+            setTimeout(() => {
+                toast.className = "fixed bottom-4 right-4 bg-slate-950 text-white text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2 z-50 transform translate-y-20 opacity-0 transition-all duration-300";
+            }, 4000);
+        }
+
+    </script>
+</body>
+</html>
